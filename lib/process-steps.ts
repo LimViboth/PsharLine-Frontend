@@ -1,0 +1,15 @@
+export const processSteps = [
+  { n: 1, actor: "Customer", text: "DMs the seller on Telegram" },
+  { n: 2, actor: "Telegram Bot", text: "Auto-replies with greeting + webpage link" },
+  { n: 3, actor: "Customer", text: "Opens the React storefront" },
+  { n: 4, actor: "Customer", text: "Browses products, picks size / colour" },
+  { n: 5, actor: "Customer", text: "Checkout: address, location, COD or KHQR" },
+  { n: 6, actor: "Customer", text: "Places the order" },
+  { n: 7, actor: "Phsaline", text: "Creates order, generates order ID, updates DB" },
+  { n: 8, actor: "Phsaline", text: "Alerts the seller via Telegram" },
+  { n: 9, actor: "Seller", text: "Views order alert + order ID in Telegram" },
+  { n: 10, actor: "Seller", text: "Opens the seller web portal" },
+  { n: 11, actor: "Seller", text: "Manages products / stock, revenue, reports" },
+  { n: 12, actor: "Seller", text: "Pays the monthly Phsaline charge" },
+  { n: 13, actor: "Admin", text: "Configures and controls the system" },
+] as const
