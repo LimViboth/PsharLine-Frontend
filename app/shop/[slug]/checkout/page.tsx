@@ -5,7 +5,6 @@ import { PageHeader } from "@/components/shared/page-header"
 import { CheckoutForm } from "@/components/shop/checkout-form"
 
 export const metadata = { title: "Checkout" }
-// Client-rendered behind a data gate, so there is no static shell to validate.
 export const instant = false
 
 export default function CheckoutPage() {

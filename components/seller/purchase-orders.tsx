@@ -22,6 +22,7 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { api, useApi } from "@/lib/api"
 import { formatDate, money } from "@/lib/format"
 import type { PurchaseOrder, SellerProductFull, Supplier } from "@/lib/types"
+import { errorMessage } from "@/lib/utils"
 
 type Line = { productId: string; quantity: string; unitCost: string }
 const emptyLine: Line = { productId: "", quantity: "1", unitCost: "" }
@@ -42,15 +43,13 @@ function NewPurchaseOrderDialog({ onClose, onSaved }: { onClose: () => void; onS
 
   function pickProduct(i: number, productId: string) {
     const cost = products.data?.find((p) => String(p.id) === productId)?.cost
-    // Pre-fill with the last price paid, unless the user already typed one.
     setLine(i, { productId, ...(lines[i].unitCost === "" && cost != null ? { unitCost: String(cost) } : {}) })
   }
 
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    // Two submit buttons: "Save as draft" and "Place order" carry their intent in `value`.
-    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
-    const status = submitter?.value === "ordered" ? "ordered" : "draft"
+    const submitter = "submitter" in e.nativeEvent ? e.nativeEvent.submitter : null
+    const status = submitter instanceof HTMLButtonElement && submitter.value === "ordered" ? "ordered" : "draft"
     setError(null)
     const f = new FormData(e.currentTarget)
     setBusy(true)
@@ -73,7 +72,7 @@ function NewPurchaseOrderDialog({ onClose, onSaved }: { onClose: () => void; onS
       onSaved()
       onClose()
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
       setBusy(false)
     }
   }
@@ -90,7 +89,7 @@ function NewPurchaseOrderDialog({ onClose, onSaved }: { onClose: () => void; onS
           <QueryState loading={suppliers.loading || products.loading} error={suppliers.error ?? products.error} skeletonClassName="h-48">
             {activeSuppliers.length === 0 ? (
               <p className="rounded-lg bg-muted px-3 py-4 text-center text-sm text-muted-foreground">
-                Add a supplier first (Suppliers tab), then raise a purchase order.
+                Add a supplier in the Suppliers tab, then raise a purchase order.
               </p>
             ) : (
               <>
@@ -230,7 +229,7 @@ export function PurchaseOrders() {
       await run()
       reload()
     } catch (e) {
-      setActionError((e as Error).message)
+      setActionError(errorMessage(e))
     } finally {
       setBusyId(null)
     }

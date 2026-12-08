@@ -3,7 +3,6 @@ import { Shirt } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-/** The product photo, or a tinted gradient + icon when there isn't one. */
 export function ProductVisual({
   tone,
   imageUrl,
@@ -12,7 +11,6 @@ export function ProductVisual({
 }: {
   tone: string
   imageUrl?: string | null
-  /** Describe the product when the image is the only thing identifying it; leave empty if the name is shown beside it. */
   alt?: string
   className?: string
 }) {

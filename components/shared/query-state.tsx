@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { ApiError } from "@/lib/api"
 
-/** Shared loading / error placeholder for API-backed views. Renders children once data is ready. */
 export function QueryState({
   loading,
   error,

@@ -2,18 +2,16 @@
 
 import { useState } from "react"
 
+import { parseDateOnly } from "@/lib/format"
+
 type Point = { date: string; value: number }
 
-// Plot area is inset a little so the line and the hover dot never clip at the edges.
-const TOP = 4
-const BOTTOM = 96
+const PLOT_INSET = 4
+const PLOT_TOP = PLOT_INSET
+const PLOT_BOTTOM = 100 - PLOT_INSET
 const shortDate = (d: string) =>
-  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" })
+  parseDateOnly(d).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" })
 
-/**
- * One-series line/area chart with a crosshair + tooltip on hover. Single measure, single axis.
- * `label` names the measure for assistive tech; `format` renders values (axis, tooltip).
- */
 export function TrendChart({
   data,
   label,
@@ -29,9 +27,9 @@ export function TrendChart({
   const n = data.length
   const max = Math.max(...data.map((d) => d.value), 1)
   const x = (i: number) => (n === 1 ? 50 : (i / (n - 1)) * 100)
-  const y = (v: number) => BOTTOM - (v / max) * (BOTTOM - TOP)
+  const y = (v: number) => PLOT_BOTTOM - (v / max) * (PLOT_BOTTOM - PLOT_TOP)
   const line = data.map((d, i) => `${i ? "L" : "M"}${x(i)} ${y(d.value)}`).join(" ")
-  const area = `${line} L${x(n - 1)} ${BOTTOM} L${x(0)} ${BOTTOM} Z`
+  const area = `${line} L${x(n - 1)} ${PLOT_BOTTOM} L${x(0)} ${PLOT_BOTTOM} Z`
   const active = hover !== null ? data[hover] : null
 
   function onMove(e: React.PointerEvent<HTMLDivElement>) {
@@ -43,7 +41,6 @@ export function TrendChart({
   return (
     <div>
       <div className="flex gap-2">
-        {/* Y-axis labels: top, middle, baseline */}
         <div className={`flex w-12 shrink-0 flex-col justify-between text-right text-xs text-muted-foreground tabular-nums ${className}`}>
           <span className="-mt-1.5">{format(max)}</span>
           <span>{format(max / 2)}</span>
@@ -57,8 +54,7 @@ export function TrendChart({
           role="img"
           aria-label={`${label}, last ${n} days`}
         >
-          {/* recessive grid */}
-          {[TOP, (TOP + BOTTOM) / 2, BOTTOM].map((t) => (
+          {[PLOT_TOP, (PLOT_TOP + PLOT_BOTTOM) / 2, PLOT_BOTTOM].map((t) => (
             <div key={t} className="absolute inset-x-0 border-t border-border/70" style={{ top: `${t}%` }} />
           ))}
 
@@ -90,14 +86,12 @@ export function TrendChart({
         </div>
       </div>
 
-      {/* X-axis: first / middle / last */}
       <div className="mt-1.5 flex justify-between pl-14 text-xs text-muted-foreground">
         <span>{shortDate(data[0].date)}</span>
         <span>{shortDate(data[Math.floor((n - 1) / 2)].date)}</span>
         <span>{shortDate(data[n - 1].date)}</span>
       </div>
 
-      {/* Table view of the same data for screen readers */}
       <table className="sr-only">
         <caption>{label}</caption>
         <tbody>

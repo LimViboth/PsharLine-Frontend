@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils"
 
-/** Plain <select> styled to match <Input>. Used where option labels differ from their values (ids). */
 export function NativeSelect({ className, children, ...props }: React.ComponentProps<"select">) {
   return (
     <select

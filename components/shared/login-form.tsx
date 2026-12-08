@@ -8,6 +8,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { api } from "@/lib/api"
+import { errorMessage } from "@/lib/utils"
+
+function safeNextPath({ next, home }: { next: string | null; home: string }) {
+  return next && next.startsWith(home) && !next.startsWith("//") ? next : home
+}
 
 export function LoginForm() {
   const router = useRouter()
@@ -26,11 +31,9 @@ export function LoginForm() {
         body: { email: f.get("email"), password: f.get("password") },
       })
       const home = role === "admin" ? "/admin" : "/seller"
-      // Only follow same-site paths that belong to this user's portal (no open redirect).
-      const next = params.get("next")
-      router.replace(next && next.startsWith(home) && !next.startsWith("//") ? next : home)
+      router.replace(safeNextPath({ next: params.get("next"), home }))
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
       setBusy(false)
     }
   }

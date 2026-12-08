@@ -14,6 +14,7 @@ import { QueryState } from "@/components/shared/query-state"
 import { PROFILE_UPDATED_EVENT } from "@/components/shared/auth-gate"
 import { api, uploadFile, useApi } from "@/lib/api"
 import { ACCEPTED_IMAGES, resizeImage } from "@/lib/image"
+import { errorMessage } from "@/lib/utils"
 
 type Profile = {
   id: number
@@ -50,9 +51,9 @@ function SummaryCard({ p, onChanged }: { p: Profile; onChanged: () => void }) {
     try {
       await action()
       onChanged()
-      window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT)) // refresh the header picture too
+      window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT))
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -65,7 +66,6 @@ function SummaryCard({ p, onChanged }: { p: Profile; onChanged: () => void }) {
     <Card>
       <CardContent className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <div className="flex shrink-0 flex-col items-center gap-2">
-          {/* The picture itself is a button too, so clicking it opens the file picker. */}
           <button
             type="button"
             disabled={busy}
@@ -158,7 +158,6 @@ function useFlash() {
   return [on, () => { setOn(true); setTimeout(() => setOn(false), 2000) }] as const
 }
 
-/** Name (and shop name for sellers). Saving this never touches the email or password. */
 function DetailsCard({ initial, onSaved }: { initial: Profile; onSaved: () => void }) {
   const [name, setName] = useState(initial.name)
   const [shopName, setShopName] = useState(initial.shopName ?? "")
@@ -179,7 +178,7 @@ function DetailsCard({ initial, onSaved }: { initial: Profile; onSaved: () => vo
       onSaved()
       window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT))
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
     } finally {
       setSaving(false)
     }
@@ -223,7 +222,6 @@ function DetailsCard({ initial, onSaved }: { initial: Profile; onSaved: () => vo
   )
 }
 
-/** Sign-in email: shown read-only; the edit form (which needs the password) only opens on request. */
 function EmailCard({ current, onSaved }: { current: string; onSaved: () => void }) {
   const [open, setOpen] = useState(false)
   const [email, setEmail] = useState(current)
@@ -242,7 +240,7 @@ function EmailCard({ current, onSaved }: { current: string; onSaved: () => void 
       onSaved()
       window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT))
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
     } finally {
       setSaving(false)
     }
@@ -294,7 +292,6 @@ function EmailCard({ current, onSaved }: { current: string; onSaved: () => void 
   )
 }
 
-/** Password: collapsed until the user asks to change it. */
 function PasswordCard() {
   const [open, setOpen] = useState(false)
   const [current, setCurrent] = useState("")
@@ -322,7 +319,7 @@ function PasswordCard() {
       close()
       flashSaved()
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
     } finally {
       setSaving(false)
     }

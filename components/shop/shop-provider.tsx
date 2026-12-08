@@ -10,7 +10,6 @@ import type { Product, Shop } from "@/lib/types"
 type ShopData = { shop: Shop & { telegramUrl: string | null }; products: Product[] }
 const ShopContext = createContext<ShopData | null>(null)
 
-/** Loads the shop + its catalogue once; every storefront page below reads it via useShop(). */
 export function ShopProvider({ children }: { children: React.ReactNode }) {
   const { slug } = useParams<{ slug: string }>()
   const { data, error, loading, reload } = useApi<ShopData>(`/api/shops/${slug}`)

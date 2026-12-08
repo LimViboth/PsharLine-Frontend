@@ -122,7 +122,7 @@ export function PortalShell({
                 <DropdownMenuItem render={<Link href={`/${accent}/profile`} />}>
                   <UserRound /> Profile
                 </DropdownMenuItem>
-                <DropdownMenuItem render={<Link href="/" />}>All portals</DropdownMenuItem>
+                <DropdownMenuItem render={<Link href="/" />}>Home</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={signOut}>
                   <LogOut /> Sign out

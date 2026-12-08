@@ -1,3 +1,5 @@
+export type EditorState<T> = { kind: "closed" } | { kind: "new" } | { kind: "edit"; item: T }
+
 export type Color = { name: string; hex: string }
 
 export type Product = {
@@ -9,7 +11,6 @@ export type Product = {
   sizes: string[]
   colors: Color[]
   tone: string
-  /** Photo URL, or null when the seller hasn't uploaded one (the gradient placeholder shows instead). */
   imageUrl: string | null
   stock: number
   sold: number

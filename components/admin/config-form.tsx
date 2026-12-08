@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { QueryState } from "@/components/shared/query-state"
 import { api, useApi } from "@/lib/api"
+import { errorMessage } from "@/lib/utils"
 
 type Settings = {
   standard_fee: number
@@ -54,7 +55,7 @@ function ConfigBody({ initial }: { initial: Settings }) {
       setSaved(true)
       setTimeout(() => setSaved(false), 2000)
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
     } finally {
       setSaving(false)
     }
@@ -67,7 +68,7 @@ function ConfigBody({ initial }: { initial: Settings }) {
       const { created } = await api<{ created: number }>("/api/admin/invoices/generate", { method: "POST", body: {} })
       setInvoiceMsg(created ? `Created ${created} invoice${created === 1 ? "" : "s"}.` : "Every active seller already has this month's invoice.")
     } catch (err) {
-      setInvoiceMsg((err as Error).message)
+      setInvoiceMsg(errorMessage(err))
     } finally {
       setGenerating(false)
     }

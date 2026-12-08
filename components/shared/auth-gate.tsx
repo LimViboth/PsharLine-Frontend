@@ -10,13 +10,11 @@ export const PROFILE_UPDATED_EVENT = "phsaline:profile-updated"
 
 export type Me = { id: number; role: "seller" | "admin"; name: string; email: string; avatarUrl: string | null }
 
-/** Renders children only for a signed-in user with the right role; otherwise redirects. */
 export function AuthGate({ role, children }: { role: Me["role"]; children: (me: Me) => React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
   const { data: me, error, reload } = useApi<Me>("/api/auth/me")
 
-  // Profile edits dispatch this so the header name/email update without a page reload.
   useEffect(() => {
     window.addEventListener(PROFILE_UPDATED_EVENT, reload)
     return () => window.removeEventListener(PROFILE_UPDATED_EVENT, reload)

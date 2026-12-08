@@ -129,7 +129,6 @@
   }
 }
 
-/* Portal accents — mirror the architecture diagram: customer blue, seller orange, admin green */
 [data-portal="customer"] {
   --primary: oklch(0.55 0.19 255);
   --primary-foreground: oklch(0.985 0 0);

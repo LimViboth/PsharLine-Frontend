@@ -18,7 +18,7 @@ import { useShop } from "@/components/shop/shop-provider"
 import { api, useApi } from "@/lib/api"
 import { money } from "@/lib/format"
 import type { Product } from "@/lib/types"
-import { cn } from "@/lib/utils"
+import { cn, errorMessage } from "@/lib/utils"
 
 type Payment = "cod" | "khqr"
 type PublicConfig = { khqr: boolean; cod: boolean; deliveryFee: number }
@@ -27,6 +27,8 @@ const METHODS = [
   { value: "cod", label: "Cash on delivery", hint: "Pay the courier when it arrives", icon: Banknote },
   { value: "khqr", label: "KHQR", hint: "Scan with any Bakong-enabled bank app", icon: QrCode },
 ] as const
+
+const isPayment = (v: unknown): v is Payment => METHODS.some((m) => m.value === v)
 
 export function CheckoutForm() {
   const sp = useSearchParams()
@@ -130,7 +132,7 @@ function CheckoutBody({
       })
       router.push(`/shop/${slug}/order/${code}`)
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
       setSubmitting(false)
     }
   }
@@ -194,7 +196,9 @@ function CheckoutBody({
             ) : (
               <RadioGroup
                 value={payment}
-                onValueChange={(v) => setChosen(v as Payment)}
+                onValueChange={(v) => {
+                  if (isPayment(v)) setChosen(v)
+                }}
                 className="grid gap-3 sm:grid-cols-2"
               >
                 {available.map(({ value, label, hint, icon: Icon }) => (

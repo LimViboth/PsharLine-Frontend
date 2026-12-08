@@ -21,6 +21,7 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { api, useApi } from "@/lib/api"
 import { formatWhen, money } from "@/lib/format"
 import type { Courier, Shipment } from "@/lib/types"
+import { errorMessage } from "@/lib/utils"
 
 type Filter = "open" | "problems" | "done" | "all"
 const FILTERS: { value: Filter; label: string }[] = [
@@ -35,7 +36,6 @@ const matches = (s: Shipment, f: Filter) =>
   (f === "problems" && s.status === "failed") ||
   (f === "done" && ["delivered", "cancelled"].includes(s.status))
 
-/** Collects a note (failure reason) and, when retrying, optionally a different courier. */
 function NoteDialog({
   shipment,
   mode,
@@ -70,7 +70,7 @@ function NoteDialog({
       onDone()
       onClose()
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
       setBusy(false)
     }
   }
@@ -146,7 +146,7 @@ export function ShipmentsPanel({ refreshKey }: { refreshKey: number }) {
       shipments.reload()
       couriers.reload()
     } catch (e) {
-      setActionError((e as Error).message)
+      setActionError(errorMessage(e))
     } finally {
       setBusyId(null)
     }

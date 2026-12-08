@@ -21,6 +21,7 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { api, useApi } from "@/lib/api"
 import { formatWhen, money } from "@/lib/format"
 import type { Courier, ReadyOrder } from "@/lib/types"
+import { errorMessage } from "@/lib/utils"
 
 function ArrangeDialog({
   order,
@@ -55,7 +56,7 @@ function ArrangeDialog({
       onDone()
       onClose()
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
       setBusy(false)
     }
   }
@@ -72,7 +73,7 @@ function ArrangeDialog({
           </DialogHeader>
           {active.length === 0 ? (
             <p className="rounded-lg bg-muted px-3 py-4 text-center text-sm text-muted-foreground">
-              Add a courier first (Couriers tab).
+              Add a courier in the Couriers tab first.
             </p>
           ) : (
             <>

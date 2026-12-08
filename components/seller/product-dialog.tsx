@@ -20,11 +20,11 @@ import { api, uploadFile } from "@/lib/api"
 import { money } from "@/lib/format"
 import { ACCEPTED_IMAGES, resizeImage } from "@/lib/image"
 import type { Color, SellerProductFull } from "@/lib/types"
+import { errorMessage } from "@/lib/utils"
 
 const SUGGESTED_CATEGORIES = ["Clothing", "Shoes", "Accessories", "Bags", "Sportswear"]
 const DEFAULT_COLOR: Color = { name: "Black", hex: "#111111" }
 
-/** Create (product omitted) or edit a product, including its size and colour variants. */
 export function ProductDialog({
   product,
   onClose,
@@ -40,7 +40,6 @@ export function ProductDialog({
   const [cost, setCost] = useState(product?.cost != null ? String(product.cost) : "")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // Photo: `newImage` is a resized file waiting to upload on save; `removeImage` clears the current one.
   const [newImage, setNewImage] = useState<Blob | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [removeImage, setRemoveImage] = useState(false)
@@ -56,7 +55,7 @@ export function ProductDialog({
       setRemoveImage(false)
       setPreview(URL.createObjectURL(blob))
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
     }
   }
   const shownImage = preview ?? (removeImage ? null : (product?.imageUrl ?? null))
@@ -90,13 +89,12 @@ export function ProductDialog({
         method: editing ? "PATCH" : "POST",
         body,
       })
-      // The product itself is saved by now; a failed photo upload is reported without losing the other edits.
       try {
         if (newImage) await uploadFile(`/api/seller/products/${saved.id}/image`, newImage)
         else if (removeImage && product?.imageUrl) await api(`/api/seller/products/${saved.id}/image`, { method: "DELETE" })
       } catch (err) {
         onSaved()
-        setError(`Product saved, but the photo didn't upload: ${(err as Error).message}`)
+        setError(`Product saved, but the photo didn't upload: ${errorMessage(err)}`)
         setNewImage(null)
         setBusy(false)
         return
@@ -104,7 +102,7 @@ export function ProductDialog({
       onSaved()
       onClose()
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
       setBusy(false)
     }
   }
@@ -118,7 +116,7 @@ export function ProductDialog({
       onSaved()
       onClose()
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
       setBusy(false)
     }
   }
@@ -174,7 +172,7 @@ export function ProductDialog({
                     </Button>
                   )}
                 </div>
-                <p className="text-xs text-muted-foreground">Any photo works. It is resized automatically; square works best.</p>
+                <p className="text-xs text-muted-foreground">Photos are resized before upload. Square photos work best.</p>
               </div>
             </div>
           </div>

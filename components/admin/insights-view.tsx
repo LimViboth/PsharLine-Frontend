@@ -24,7 +24,7 @@ import { QueryState } from "@/components/shared/query-state"
 import { StatCard } from "@/components/shared/stat-card"
 import { TrendChart } from "@/components/shared/trend-chart"
 import { useApi } from "@/lib/api"
-import { money } from "@/lib/format"
+import { money, parseDateOnly } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 type Count = { status: string; value: number }
@@ -56,7 +56,7 @@ const ORDER_FLOW = ["pending", "confirmed", "shipping", "delivered", "cancelled"
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace("_", " ")
 const pctText = (v: number | null) => (v === null ? "—" : `${v}%`)
 const monthShort = (p: string) =>
-  new Date(`${p}-01T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short" })
+  parseDateOnly(`${p}-01`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short" })
 const compactMoney = (n: number) =>
   n >= 1000 ? `$${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : `$${Math.round(n)}`
 
@@ -66,7 +66,7 @@ export function InsightsView() {
     <>
       <PageHeader
         title="Platform insights"
-        description="How the whole Phsaline marketplace is performing — sales, sellers, payments and operations."
+        description="Sales, sellers, payments and operations across the Phsaline marketplace."
         actions={
           <Button variant="outline" size="sm" onClick={reload}>
             <RefreshCw /> Refresh
@@ -89,7 +89,6 @@ function Body({ d }: { d: Insights }) {
 
   return (
     <>
-      {/* Headline numbers */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Gross sales (all time)" value={money(d.kpis.gmv)} icon={DollarSign} />
         <StatCard
@@ -107,7 +106,6 @@ function Body({ d }: { d: Insights }) {
         <StatCard label="Cancellation rate" value={pctText(d.kpis.cancelRate)} icon={PackageX} />
       </div>
 
-      {/* Trends: two measures, two charts (never a dual axis) */}
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
@@ -121,7 +119,7 @@ function Body({ d }: { d: Insights }) {
         <Card>
           <CardHeader>
             <CardTitle>Orders per day</CardTitle>
-            <CardDescription>{orders30} orders placed in the last 30 days (excluding cancelled)</CardDescription>
+            <CardDescription>{orders30} orders placed in the last 30 days, excluding cancelled ones</CardDescription>
           </CardHeader>
           <CardContent>
             <TrendChart
@@ -223,11 +221,10 @@ function Body({ d }: { d: Insights }) {
         </Card>
       </div>
 
-      {/* Platform health */}
       <Card>
         <CardHeader>
           <CardTitle>Platform health</CardTitle>
-          <CardDescription>Adoption, billing and operational signals worth watching</CardDescription>
+          <CardDescription>Adoption, billing and operations</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-x-10 gap-y-5 md:grid-cols-2">
           <Health
@@ -275,7 +272,6 @@ function Body({ d }: { d: Insights }) {
   )
 }
 
-/** One health row: label, value, optional progress, and a flagged state shown as icon + text (never color alone). */
 function Health({
   label,
   value,
@@ -312,7 +308,6 @@ function Health({
   )
 }
 
-/** Small column chart for a handful of labeled values. */
 function Columns({ data }: { data: { label: string; value: number }[] }) {
   const max = Math.max(...data.map((d) => d.value), 1)
   return (

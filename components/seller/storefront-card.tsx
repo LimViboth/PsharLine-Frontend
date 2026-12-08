@@ -45,10 +45,6 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   )
 }
 
-/**
- * What a seller needs from the storefront: their shop link to share, and (once the platform team has
- * connected a Telegram bot for them) one tap to receive order alerts. Bot setup itself is admin-only.
- */
 export function StorefrontCard() {
   const { data, error, loading, reload } = useApi<ShopInfo>("/api/seller/shop")
   return (
@@ -82,7 +78,7 @@ export function StorefrontCard() {
                 </Row>
                 <Row label="Order alerts">
                   {data.linked ? (
-                    <Badge variant="secondary">On: you&apos;ll be notified on Telegram</Badge>
+                    <Badge variant="secondary">On. You&apos;ll be notified on Telegram.</Badge>
                   ) : (
                     <>
                       <Button
@@ -92,7 +88,7 @@ export function StorefrontCard() {
                       >
                         <Send /> Get order alerts on Telegram
                       </Button>
-                      <span className="text-xs text-muted-foreground">Opens Telegram. Just press Start.</span>
+                      <span className="text-xs text-muted-foreground">Opens Telegram. Press Start.</span>
                     </>
                   )}
                 </Row>

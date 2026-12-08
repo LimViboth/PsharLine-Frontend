@@ -21,7 +21,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { NativeSelect } from "@/components/shared/native-select"
 import { QueryState } from "@/components/shared/query-state"
 import { api, useApi } from "@/lib/api"
-import type { Courier } from "@/lib/types"
+import type { Courier, EditorState } from "@/lib/types"
+import { errorMessage } from "@/lib/utils"
 
 function CourierDialog({
   courier,
@@ -48,7 +49,7 @@ function CourierDialog({
       onSaved()
       onClose()
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
       setBusy(false)
     }
   }
@@ -97,8 +98,9 @@ function CourierDialog({
 
 export function CouriersPanel() {
   const { data, error, loading, reload } = useApi<Courier[]>("/api/seller/logistics/couriers")
-  const [dialog, setDialog] = useState<Courier | null | undefined>(undefined)
+  const [dialog, setDialog] = useState<EditorState<Courier>>({ kind: "closed" })
   const [actionError, setActionError] = useState<string | null>(null)
+  const editing = dialog.kind === "edit" ? dialog.item : null
 
   async function setActive(id: number, active: boolean) {
     setActionError(null)
@@ -106,19 +108,19 @@ export function CouriersPanel() {
       await api(`/api/seller/logistics/couriers/${id}`, { method: "PATCH", body: { active } })
       reload()
     } catch (e) {
-      setActionError((e as Error).message)
+      setActionError(errorMessage(e))
     }
   }
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button onClick={() => setDialog(null)}>
+        <Button onClick={() => setDialog({ kind: "new" })}>
           <Plus /> Add courier
         </Button>
       </div>
-      {dialog !== undefined && (
-        <CourierDialog key={dialog?.id ?? "new"} courier={dialog} onClose={() => setDialog(undefined)} onSaved={reload} />
+      {dialog.kind !== "closed" && (
+        <CourierDialog key={editing?.id ?? "new"} courier={editing} onClose={() => setDialog({ kind: "closed" })} onSaved={reload} />
       )}
       {actionError && (
         <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -160,7 +162,7 @@ export function CouriersPanel() {
                       <Switch checked={c.active} onCheckedChange={(v) => setActive(c.id, v)} aria-label={`Active: ${c.name}`} />
                     </TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Edit ${c.name}`} onClick={() => setDialog(c)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Edit ${c.name}`} onClick={() => setDialog({ kind: "edit", item: c })}>
                         <Pencil />
                       </Button>
                     </TableCell>

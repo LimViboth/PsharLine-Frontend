@@ -24,6 +24,7 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { api } from "@/lib/api"
 import { formatWhen, money } from "@/lib/format"
 import type { OrderStatus, SellerOrder } from "@/lib/types"
+import { errorMessage } from "@/lib/utils"
 
 const summary = (o: SellerOrder) =>
   o.items.map((i) => `${i.name} × ${i.quantity} (${i.size}, ${i.color})`).join(", ")
@@ -46,7 +47,7 @@ export function OrdersTable({
       await api(`/api/seller/orders/${id}/status`, { method: "PATCH", body: { status } })
       onChanged?.()
     } catch (e) {
-      setError((e as Error).message)
+      setError(errorMessage(e))
     }
   }
 

@@ -12,6 +12,7 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { api, useApi } from "@/lib/api"
 import { formatWhen, money } from "@/lib/format"
 import type { OrderItem } from "@/lib/types"
+import { errorMessage } from "@/lib/utils"
 
 type PublicOrder = {
   code: string
@@ -32,7 +33,9 @@ type PublicOrder = {
   } | null
 }
 
-/** Decorative stand-in for a real KHQR code — the backend supplies the actual payload. */
+const mayStillChange = (o: PublicOrder) =>
+  (o.paymentMethod === "khqr" && o.payment?.state === "pending") || !["delivered", "cancelled"].includes(o.status)
+
 function QrPlaceholder() {
   const cells = Array.from({ length: 21 * 21 }, (_, i) => {
     const x = i % 21
@@ -62,9 +65,7 @@ export function OrderStatusView() {
   const { slug, code } = useParams<{ slug: string; code: string }>()
   const { data, error, loading, reload } = useApi<PublicOrder>(`/api/orders/${code}`, {
     refreshMs: 3000,
-    // Keep polling while a KHQR payment is unpaid or the order is still on its way.
-    keepPolling: (o) =>
-      (o.paymentMethod === "khqr" && o.payment?.state === "pending") || !["delivered", "cancelled"].includes(o.status),
+    keepPolling: mayStillChange,
   })
   const [simulating, setSimulating] = useState(false)
   const [simError, setSimError] = useState<string | null>(null)
@@ -76,7 +77,7 @@ export function OrderStatusView() {
       await api(`/api/payments/${reference}/simulate`, { method: "POST", body: {} })
       reload()
     } catch (e) {
-      setSimError((e as Error).message)
+      setSimError(errorMessage(e))
     } finally {
       setSimulating(false)
     }
@@ -125,7 +126,7 @@ export function OrderStatusView() {
 
           {data.paymentMethod === "khqr" && data.paymentStatus === "paid" && (
             <p className="rounded-lg bg-emerald-50 px-3 py-2 text-center text-sm text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              Payment received — thank you!
+              Payment received. Thank you!
             </p>
           )}
           {data.paymentMethod === "khqr" && data.payment?.state === "failed" && data.paymentStatus !== "paid" && (

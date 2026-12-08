@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 import { Ban, CircleCheck, LoaderCircle, MoreHorizontal, Plus, Search, Send, Unplug } from "lucide-react"
 
@@ -14,7 +15,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog"
 import {
   DropdownMenu,
@@ -30,6 +30,7 @@ import { QueryState } from "@/components/shared/query-state"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { api, useApi } from "@/lib/api"
 import { money } from "@/lib/format"
+import { errorMessage } from "@/lib/utils"
 
 type Seller = {
   id: number
@@ -49,11 +50,9 @@ type Seller = {
 export function SellersTable() {
   const { data, error, loading, reload } = useApi<Seller[]>("/api/admin/sellers")
   const [query, setQuery] = useState("")
-  const [open, setOpen] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [formError, setFormError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
-  const [botFor, setBotFor] = useState<Seller | null>(null)
+  const [botForId, setBotForId] = useState<number | null>(null)
+  const botFor = data?.find((x) => x.id === botForId)
 
   const visible = (data ?? []).filter((r) =>
     `${r.name} ${r.owner}`.toLowerCase().includes(query.trim().toLowerCase())
@@ -65,31 +64,7 @@ export function SellersTable() {
       await api(`/api/admin/sellers/${id}/status`, { method: "PATCH", body: { status } })
       reload()
     } catch (e) {
-      setActionError((e as Error).message)
-    }
-  }
-
-  async function addSeller(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    setFormError(null)
-    setSaving(true)
-    const f = new FormData(e.currentTarget)
-    try {
-      await api("/api/admin/sellers", {
-        method: "POST",
-        body: {
-          shopName: f.get("shopName"),
-          ownerName: f.get("ownerName"),
-          email: f.get("email"),
-          password: f.get("password"),
-        },
-      })
-      setOpen(false)
-      reload()
-    } catch (err) {
-      setFormError((err as Error).message)
-    } finally {
-      setSaving(false)
+      setActionError(errorMessage(e))
     }
   }
 
@@ -106,46 +81,9 @@ export function SellersTable() {
             className="pl-8"
           />
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger render={<Button />}>
-            <Plus /> Add seller
-          </DialogTrigger>
-          <DialogContent>
-            <form onSubmit={addSeller} className="grid gap-4">
-              <DialogHeader>
-                <DialogTitle>Add seller</DialogTitle>
-                <DialogDescription>Creates the account and an active storefront.</DialogDescription>
-              </DialogHeader>
-              <div className="space-y-2">
-                <Label htmlFor="s-shop">Shop name</Label>
-                <Input id="s-shop" name="shopName" required minLength={2} maxLength={80} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="s-owner">Owner name</Label>
-                <Input id="s-owner" name="ownerName" required maxLength={100} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="s-email">Email</Label>
-                <Input id="s-email" name="email" type="email" required autoComplete="off" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="s-pass">Temporary password</Label>
-                <Input id="s-pass" name="password" type="password" required minLength={8} autoComplete="new-password" />
-              </div>
-              {formError && (
-                <p role="alert" className="text-sm text-destructive">
-                  {formError}
-                </p>
-              )}
-              <DialogFooter>
-                <Button type="submit" disabled={saving}>
-                  {saving && <LoaderCircle className="animate-spin" />}
-                  Create seller
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <Button nativeButton={false} render={<Link href="/admin/sellers/new" />}>
+          <Plus /> Add seller
+        </Button>
       </div>
 
       {actionError && (
@@ -208,7 +146,7 @@ export function SellersTable() {
                           <MoreHorizontal />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
-                          <DropdownMenuItem onClick={() => setBotFor(s)}>
+                          <DropdownMenuItem onClick={() => setBotForId(s.id)}>
                             <Send /> Telegram bot
                           </DropdownMenuItem>
                           <DropdownMenuItem disabled={s.status === "active"} onClick={() => setStatus(s.id, "active")}>
@@ -233,9 +171,8 @@ export function SellersTable() {
 
       {botFor && (
         <BotDialog
-          // Re-read the seller from fresh data so the dialog reflects a just-connected bot.
-          seller={(data ?? []).find((x) => x.id === botFor.id) ?? botFor}
-          onClose={() => setBotFor(null)}
+          seller={botFor}
+          onClose={() => setBotForId(null)}
           onChanged={reload}
         />
       )}
@@ -243,7 +180,6 @@ export function SellersTable() {
   )
 }
 
-/** Connect or disconnect a store's Telegram bot. Done here (not by sellers) because it needs a @BotFather token. */
 function BotDialog({ seller, onClose, onChanged }: { seller: Seller; onClose: () => void; onChanged: () => void }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -258,7 +194,7 @@ function BotDialog({ seller, onClose, onChanged }: { seller: Seller; onClose: ()
       form.reset()
       onChanged()
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -272,7 +208,7 @@ function BotDialog({ seller, onClose, onChanged }: { seller: Seller; onClose: ()
       await api(`/api/admin/sellers/${seller.id}/bot`, { method: "DELETE" })
       onChanged()
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -296,7 +232,7 @@ function BotDialog({ seller, onClose, onChanged }: { seller: Seller; onClose: ()
         <div className="space-y-2 border-b pb-4">
           <p className="text-sm font-medium">Store logo</p>
           <LogoUploader name={seller.name} url={seller.logoUrl} endpoint={`/api/admin/sellers/${seller.id}/logo`} onChanged={onChanged} />
-          <p className="text-xs text-muted-foreground">Becomes the bot&apos;s Telegram profile picture automatically.</p>
+          <p className="text-xs text-muted-foreground">Also used as the bot&apos;s Telegram profile picture.</p>
         </div>
 
         {seller.botUsername ? (

@@ -23,7 +23,6 @@ export async function api<T = unknown>(path: string, init?: { method?: string; b
   return data as T
 }
 
-/** PUT a file as the raw request body (used for product photos). */
 export async function uploadFile<T = unknown>(path: string, file: Blob): Promise<T> {
   const res = await fetch(path, { method: "PUT", headers: { "content-type": file.type }, body: file, cache: "no-store" })
   const data = await res.json().catch(() => null)
@@ -33,10 +32,10 @@ export async function uploadFile<T = unknown>(path: string, file: Blob): Promise
 
 type State<T> ={ path: string | null; data?: T; error?: ApiError }
 
-/**
- * GET `path` on mount (and whenever it changes). Keeps showing the previous data while
- * `reload()` refetches. Pass `null` to skip fetching.
- */
+function keepLastGoodData<T>(prev: State<T>, path: string, error: ApiError): State<T> {
+  return prev.path === path && prev.data !== undefined ? prev : { path, error }
+}
+
 export function useApi<T>(path: string | null, opts?: { refreshMs?: number; keepPolling?: (data: T) => boolean }) {
   const [state, setState] = useState<State<T>>({ path: null })
   const [tick, setTick] = useState(0)
@@ -55,11 +54,9 @@ export function useApi<T>(path: string | null, opts?: { refreshMs?: number; keep
         .then((data) => {
           if (cancelled) return
           setState({ path, data })
-          // Stop polling once the caller says the data has reached its final state.
           if (timer && keepPolling.current && !keepPolling.current(data)) clearInterval(timer)
         })
-        // A failed background refresh keeps showing the last good data instead of an error screen.
-        .catch((e: ApiError) => !cancelled && setState((s) => (s.path === path && s.data !== undefined ? s : { path, error: e })))
+        .catch((e: ApiError) => !cancelled && setState((s) => keepLastGoodData(s, path, e)))
     load()
     if (refreshMs) timer = setInterval(load, refreshMs)
     return () => {

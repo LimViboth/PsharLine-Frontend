@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Phsaline — UI Preview",
+    default: "Phsaline",
     template: "%s · Phsaline",
   },
   description:

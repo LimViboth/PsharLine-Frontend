@@ -14,14 +14,15 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { ProductDialog } from "@/components/seller/product-dialog"
 import { api, useApi } from "@/lib/api"
 import { money } from "@/lib/format"
-import type { SellerProductFull } from "@/lib/types"
+import type { EditorState, SellerProductFull } from "@/lib/types"
+import { errorMessage } from "@/lib/utils"
 
 export function ProductsManager() {
   const { data, error, loading, reload } = useApi<SellerProductFull[]>("/api/seller/products")
   const [query, setQuery] = useState("")
-  // undefined = closed, null = adding a new product, otherwise editing that product
-  const [dialog, setDialog] = useState<SellerProductFull | null | undefined>(undefined)
+  const [dialog, setDialog] = useState<EditorState<SellerProductFull>>({ kind: "closed" })
   const [actionError, setActionError] = useState<string | null>(null)
+  const editing = dialog.kind === "edit" ? dialog.item : null
 
   const visible = (data ?? []).filter((r) => r.name.toLowerCase().includes(query.trim().toLowerCase()))
 
@@ -31,7 +32,7 @@ export function ProductsManager() {
       await api(`/api/seller/products/${id}`, { method: "PATCH", body })
       reload()
     } catch (e) {
-      setActionError((e as Error).message)
+      setActionError(errorMessage(e))
     }
   }
 
@@ -48,16 +49,16 @@ export function ProductsManager() {
             className="pl-8"
           />
         </div>
-        <Button onClick={() => setDialog(null)}>
+        <Button onClick={() => setDialog({ kind: "new" })}>
           <Plus /> Add product
         </Button>
       </div>
 
-      {dialog !== undefined && (
+      {dialog.kind !== "closed" && (
         <ProductDialog
-          key={dialog?.id ?? "new"}
-          product={dialog}
-          onClose={() => setDialog(undefined)}
+          key={editing?.id ?? "new"}
+          product={editing}
+          onClose={() => setDialog({ kind: "closed" })}
           onSaved={reload}
         />
       )}
@@ -112,8 +113,6 @@ export function ProductsManager() {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-center gap-1.5">
-                        {/* Empty spacer mirrors the badge slot on the right, so the stepper itself
-                            is always centered under the "Stock" header, with or without a badge. */}
                         <span className="w-12" aria-hidden="true" />
                         <Button
                           variant="outline"
@@ -150,7 +149,7 @@ export function ProductsManager() {
                       />
                     </TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Edit ${r.name}`} onClick={() => setDialog(r)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Edit ${r.name}`} onClick={() => setDialog({ kind: "edit", item: r })}>
                         <Pencil />
                       </Button>
                     </TableCell>

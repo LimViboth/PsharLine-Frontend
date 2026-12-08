@@ -7,7 +7,6 @@ import { useApi } from "@/lib/api"
 
 type Shop = { name: string; logoUrl: string | null }
 
-/** The seller's own shop logo (also becomes their Telegram bot's picture, once the platform team connects one). */
 export function ShopLogoCard() {
   const { data, error, loading, reload } = useApi<Shop>("/api/seller/shop")
   return (

@@ -97,7 +97,7 @@ export function DashboardView() {
             <Card>
               <CardHeader>
                 <CardTitle>Recent orders</CardTitle>
-                <CardDescription>Each new order also pings you on Telegram.</CardDescription>
+                <CardDescription>You also get a Telegram message for each new order.</CardDescription>
                 <CardAction>
                   <Link href="/seller/orders" className={buttonVariants({ variant: "outline", size: "sm" })}>
                     View all

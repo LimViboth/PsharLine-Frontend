@@ -7,16 +7,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { api, uploadFile } from "@/lib/api"
 import { ACCEPTED_IMAGES, resizeImage } from "@/lib/image"
+import { errorMessage } from "@/lib/utils"
 
 type LogoResult = {
   logoUrl: string | null
   bot: { state: "none" | "updated" | "removed" | "failed"; error?: string }
 }
 
-/**
- * Upload / replace / remove a store's logo. The server also pushes it to the store's Telegram bot as its
- * profile picture, and the outcome of that is reported here so a Telegram problem is never silent.
- */
 export function LogoUploader({
   name,
   url,
@@ -25,7 +22,6 @@ export function LogoUploader({
 }: {
   name: string
   url: string | null
-  /** PUT uploads, DELETE removes. */
   endpoint: string
   onChanged: () => void
 }) {
@@ -47,7 +43,7 @@ export function LogoUploader({
         setError(`Saved, but Telegram didn't accept it for the bot: ${r.bot.error ?? "unknown error"}`)
       else setNote("Saved. It will also become the bot's picture once a Telegram bot is connected.")
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
     } finally {
       setBusy(false)
     }

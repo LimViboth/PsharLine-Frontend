@@ -2,7 +2,6 @@ import { cn } from "@/lib/utils"
 
 export type HBarItem = { label: string; value: number; display?: string; sub?: string; muted?: boolean }
 
-/** Ranked horizontal bars, one hue, every bar directly labeled with its value. */
 export function HBarList({ items, empty = "No data yet." }: { items: HBarItem[]; empty?: string }) {
   const max = Math.max(...items.map((i) => i.value), 1)
   if (items.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>

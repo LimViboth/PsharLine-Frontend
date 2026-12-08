@@ -8,7 +8,7 @@ export default function ShopsPage() {
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">Shops on Phsaline</h1>
         <p className="text-sm text-muted-foreground">
-          Customers normally arrive from a seller&apos;s Telegram link. Pick a shop to preview its storefront.
+          Customers normally arrive from a seller&apos;s Telegram link. Pick a shop to start ordering.
         </p>
       </div>
       <ShopList />

@@ -21,7 +21,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { QueryState } from "@/components/shared/query-state"
 import { api, useApi } from "@/lib/api"
-import type { Supplier } from "@/lib/types"
+import type { EditorState, Supplier } from "@/lib/types"
+import { errorMessage } from "@/lib/utils"
 
 function SupplierDialog({
   supplier,
@@ -51,7 +52,7 @@ function SupplierDialog({
       onSaved()
       onClose()
     } catch (err) {
-      setError((err as Error).message)
+      setError(errorMessage(err))
       setBusy(false)
     }
   }
@@ -109,8 +110,9 @@ function SupplierDialog({
 
 export function SuppliersPanel() {
   const { data, error, loading, reload } = useApi<Supplier[]>("/api/seller/procurement/suppliers")
-  const [dialog, setDialog] = useState<Supplier | null | undefined>(undefined)
+  const [dialog, setDialog] = useState<EditorState<Supplier>>({ kind: "closed" })
   const [actionError, setActionError] = useState<string | null>(null)
+  const editing = dialog.kind === "edit" ? dialog.item : null
 
   async function setActive(id: number, active: boolean) {
     setActionError(null)
@@ -118,19 +120,19 @@ export function SuppliersPanel() {
       await api(`/api/seller/procurement/suppliers/${id}`, { method: "PATCH", body: { active } })
       reload()
     } catch (e) {
-      setActionError((e as Error).message)
+      setActionError(errorMessage(e))
     }
   }
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button onClick={() => setDialog(null)}>
+        <Button onClick={() => setDialog({ kind: "new" })}>
           <Plus /> Add supplier
         </Button>
       </div>
-      {dialog !== undefined && (
-        <SupplierDialog key={dialog?.id ?? "new"} supplier={dialog} onClose={() => setDialog(undefined)} onSaved={reload} />
+      {dialog.kind !== "closed" && (
+        <SupplierDialog key={editing?.id ?? "new"} supplier={editing} onClose={() => setDialog({ kind: "closed" })} onSaved={reload} />
       )}
       {actionError && (
         <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -174,7 +176,7 @@ export function SuppliersPanel() {
                       <Switch checked={s.active} onCheckedChange={(v) => setActive(s.id, v)} aria-label={`Active: ${s.name}`} />
                     </TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Edit ${s.name}`} onClick={() => setDialog(s)}>
+                      <Button variant="ghost" size="icon-sm" aria-label={`Edit ${s.name}`} onClick={() => setDialog({ kind: "edit", item: s })}>
                         <Pencil />
                       </Button>
                     </TableCell>

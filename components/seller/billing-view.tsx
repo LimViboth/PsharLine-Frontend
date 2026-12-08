@@ -17,6 +17,7 @@ import { QueryState } from "@/components/shared/query-state"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { api, useApi } from "@/lib/api"
 import { formatDate, formatPeriod, money } from "@/lib/format"
+import { errorMessage } from "@/lib/utils"
 
 type Invoice = {
   id: number
@@ -44,7 +45,7 @@ export function BillingView() {
     try {
       setCharge(await api<Charge>(`/api/seller/invoices/${invoiceId}/pay`, { method: "POST", body: {} }))
     } catch (e) {
-      setActionError((e as Error).message)
+      setActionError(errorMessage(e))
     } finally {
       setBusy(null)
     }
@@ -59,7 +60,7 @@ export function BillingView() {
       setCharge(null)
       reload()
     } catch (e) {
-      setActionError((e as Error).message)
+      setActionError(errorMessage(e))
     } finally {
       setSimulating(false)
     }
@@ -95,7 +96,7 @@ export function BillingView() {
                   </Button>
                 </>
               ) : (
-                <p className="text-sm text-muted-foreground">You&apos;re all paid up — nothing is due right now.</p>
+                <p className="text-sm text-muted-foreground">You&apos;re all paid up. Nothing is due.</p>
               )}
             </CardContent>
           </Card>
